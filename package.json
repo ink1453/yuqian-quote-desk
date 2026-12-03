@@ -1,0 +1,1 @@
+{"name":"yuqian-quote-supabase","private":true,"type":"module","scripts":{"build":"node scripts/embed-assets.mjs && node scripts/build.mjs","test":"npm run build && node --test tests/team.test.mjs quick/tests/calc.test.js","smoke":"npm run build && node scripts/smoke.mjs"},"devDependencies":{"@byted-supabase/cli":"^0.1.39","@electric-sql/pglite":"^0.6.1","esbuild":"^0.28.2"}}

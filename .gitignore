@@ -1,0 +1,9 @@
+node_modules/
+.tmp/
+.private/
+.env
+.env.*
+.DS_Store
+worker/assets.generated.mjs
+supabase/.temp/
+supabase/functions/desk/index.ts

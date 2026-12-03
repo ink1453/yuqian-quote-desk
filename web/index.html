@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5a43">
+  <meta name="description" content="团队每周 SKU 清单与手机报价。">
+  <link rel="icon" href="/functions/v1/desk/brand.png" type="image/png">
+  <link rel="stylesheet" href="/functions/v1/desk/team.css">
+  <link rel="stylesheet" href="/functions/v1/desk/week-picker.css">
+  <title>煜谦报价台</title>
+  <script src="/functions/v1/desk/calc.js" defer></script>
+  <script type="module" src="/functions/v1/desk/team.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/functions/v1/desk/" aria-label="煜谦报价台首页">
+        <img src="/functions/v1/desk/brand.png" width="40" height="40" alt="">
+        <span>煜谦报价台</span>
+      </a>
+      <div class="topbar-controls">
+        <a class="button secondary quick-quote-link" href="/functions/v1/desk/quick/">手算报价</a>
+
+        <button class="button secondary session-button" id="session-logout" type="button" hidden>退出同事登录</button>
+        <span id="live-state" class="live-state" hidden></span>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <section class="access access-layout" id="access" hidden>
+      <div class="access-heading">
+        <p class="access-kicker">煜谦报价台</p>
+        <h1 id="access-title">请登录报价台</h1>
+        <p id="access-info"></p>
+      </div>
+      <div class="access-options">
+        <article class="access-card">
+          <h2>管理员登录</h2>
+          <p class="help">领取专属管理员邀请后，可在这台设备上管理同事的访问权限。</p>
+          <div class="access-actions">
+            <button class="button secondary" id="retry" type="button">重试</button>
+          </div>
+        </article>
+        <article class="access-card invite-entry">
+          <p class="access-kicker">同事</p>
+          <h2>使用一次性邀请</h2>
+          <p class="help">粘贴邀请链接，核对后手动确认领取。报价台不自动领取。</p>
+          <form class="access-form" id="invite-entry-form" novalidate>
+            <label for="invite-token-input">一次性邀请链接</label>
+            <input id="invite-token-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="粘贴邀请链接或令牌">
+            <p class="form-message" id="invite-entry-error" role="alert" hidden></p>
+            <button class="button primary" id="invite-entry-submit" type="submit">确认领取</button>
+          </form>
+        </article>
+      </div>
+    </section>
+    <div id="workspace" hidden>
+      <section class="week-panel" aria-labelledby="week-title">
+        <div>
+          <p class="week-context" id="week-context">本周竞价</p>
+          <h1 id="week-title">每周报价清单</h1>
+          <p class="week-range" id="week-range"></p>
+        </div>
+        <div class="week-actions">
+          <label class="date-field" for="week">
+            <span>报价日期（周三）</span>
+            <input type="date" id="week" min="1900-01-03" step="7" aria-describedby="date-notice" required>
+          </label>
+          <button class="button secondary" id="open-invite" type="button" hidden>邀请同事</button>
+          <button class="button pale" id="open-import" type="button">批量导入</button>
+        </div>
+        <p class="date-notice" id="date-notice" role="status" hidden></p>
+      </section>
+      <section id="editor" class="sku-editor" aria-labelledby="edit-title" hidden>
+        <form id="edit-form">
+          <div class="dialog-head"><div><h2 id="edit-title" tabindex="-1">SKU 与成本</h2><p id="edit-caption"></p></div><button class="button secondary" type="button" id="edit-close">关闭</button></div>
+          <div class="editor-grid" id="entry-fields"></div>
+          <h3>成本参数</h3>
+          <div class="editor-grid" id="cost-fields"></div>
+          <details><summary>渠道费率</summary><div class="editor-grid rate-grid" id="fee-fields"></div></details>
+          <p id="edit-cost" class="help"></p>
+          <p id="edit-error" class="form-message" role="alert" hidden></p>
+          <div class="dialog-actions"><button class="button primary" id="edit-submit" type="submit">保存资料</button></div>
+        </form>
+      </section>
+      <section class="queue" aria-labelledby="queue-title">
+        <div class="queue-head">
+          <div><h2 id="queue-title">SKU 清单</h2><p id="queue-meta"></p></div>
+          <div class="queue-actions">
+            <button class="button secondary" id="export-csv" type="button">导出</button>
+            <button class="button secondary" id="refresh" type="button">刷新</button>
+          </div>
+        </div>
+        <div class="filters" id="filters" aria-label="按报价状态筛选">
+          <button type="button" data-status="待报价" aria-pressed="false">待报价 <b></b></button>
+          <button type="button" data-status="缺成本" aria-pressed="false">缺成本 <b></b></button>
+          <button type="button" data-status="已报价" aria-pressed="false">已报价 <b></b></button>
+          <button type="button" data-status="不报价" aria-pressed="false">不报价 <b></b></button>
+          <button type="button" data-status="全部" aria-pressed="false">全部 <b></b></button>
+        </div>
+        <label class="sr-only" for="search">搜索商品</label>
+        <input type="search" id="search" placeholder="搜商品名、编码或区域" autocomplete="off">
+        <p class="notice" id="notice" role="status" hidden></p>
+        <div id="items" class="items"></div>
+        <div id="empty" class="empty" hidden></div>
+      </section>
+    </div>
+  </main>
+  <div class="save-dock" id="save-dock" hidden>
+    <div class="save-inner">
+      <div><strong id="draft-count"></strong><p>保存后团队可见</p></div>
+      <button class="button primary" id="save-quotes" type="button">保存报价</button>
+    </div>
+  </div>
+  <dialog id="intake">
+    <form id="intake-form">
+      <div class="dialog-head"><div><h2>批量导入本周 SKU</h2><p id="intake-week"></p></div><button class="button secondary" type="button" data-close="intake">关闭</button></div>
+      <label for="source-file">选择 Excel 工作簿</label>
+      <p class="help">从「竞价数据源」导入 SKU。「成本链路」填有本周适用成本时，可一并导入。</p>
+      <a class="button secondary template-download" href="/functions/v1/desk/quote-template.xlsx" download="煜谦报价台-导入模板.xlsx">下载 Excel 模板</a>
+      <input type="file" id="source-file" accept=".xlsx">
+      <label class="check-field"><input type="checkbox" id="include-cost" disabled> 文件内成本已确认适用本周，一并导入</label>
+      <details class="paste-mode">
+        <summary>改用 Excel 粘贴</summary>
+        <label for="source-paste">竞价数据源</label>
+        <p class="help">复制商品编码、商品名称、竞价区域、系统价格、上周报价五列，表头可一起复制。</p>
+        <textarea id="source-paste" rows="5" placeholder="把复制的单元格粘贴到这里"></textarea>
+        <label for="cost-paste">成本链路（可选）</label>
+        <p class="help">复制含表头的区域。粘贴时，所有费率应显示 %。</p>
+        <textarea id="cost-paste" rows="3" placeholder="本周适用的成本参数"></textarea>
+      </details>
+      <p id="intake-error" class="form-message" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button primary" type="submit">加入本周清单</button></div>
+    </form>
+  </dialog>
+  <template id="item-template">
+    <article class="item">
+      <div class="item-head">
+        <div class="item-name"><h3></h3><p></p></div>
+        <span class="tag"></span>
+      </div>
+      <dl class="metrics">
+        <div><dt>成品成本</dt><dd data-metric="cost"></dd></div>
+        <div><dt>系统价</dt><dd data-metric="systemPrice"></dd></div>
+        <div><dt>上周报价</dt><dd data-metric="previousQuote"></dd></div>
+      </dl>
+      <div class="item-controls">
+        <label class="price-field"><span>本周报价</span><span class="price-input"><span>¥</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="填报价"></span></label>
+        <div class="saved-price" hidden><span>本周报价</span><strong></strong></div>
+        <div class="margin"><span>毛利率</span><strong></strong></div>
+        <div class="item-buttons">
+          <button type="button" class="button secondary edit">资料</button>
+          <button type="button" class="button secondary skip">不报价</button>
+        </div>
+      </div>
+    </article>
+  </template>
+  <dialog id="invite-dialog" aria-labelledby="invite-title">
+    <div class="dialog-head">
+      <div><h2 id="invite-title">邀请同事</h2><p>生成一次性链接，交给录入员或报价员。</p></div>
+      <button class="button secondary" id="close-invite" type="button">关闭</button>
+    </div>
+    <form id="invite-form" novalidate>
+      <label for="invite-label">同事称呼</label>
+      <input id="invite-label" type="text" maxlength="50" autocomplete="off" placeholder="例如：小周">
+      <label class="invite-level-label" for="invite-level">权限</label>
+      <div class="invite-level-row">
+        <select id="invite-level" aria-describedby="invite-level-help">
+          <option value="entry" selected>录入员</option>
+          <option value="quote">报价员</option>
+        </select>
+        <p class="help" id="invite-level-help">录入员可维护 SKU 和成本；报价员也能保存报价。</p>
+      </div>
+      <p class="form-message" id="invite-form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button primary" id="invite-form-submit" type="submit">生成一次性链接</button></div>
+    </form>
+    <section class="invite-result" id="invite-result" hidden aria-live="polite">
+      <h3>一次性链接</h3>
+      <p class="help">链接只能领取一次。请单独发送给对应同事。</p>
+      <label class="sr-only" for="invite-link">一次性邀请链接</label>
+      <div class="invite-link-row">
+        <input id="invite-link" type="text" readonly>
+        <button class="button primary" id="copy-invite" type="button">复制链接</button>
+      </div>
+      <p class="form-message" id="copy-message" role="status" hidden></p>
+    </section>
+    <section class="invite-history" aria-labelledby="invite-history-title">
+      <div class="invite-history-head">
+        <h3 id="invite-history-title">邀请记录</h3>
+        <button class="button secondary" id="refresh-invites" type="button">刷新</button>
+      </div>
+      <p class="help" id="invite-list-message" role="status"></p>
+      <div class="invite-list" id="invite-list"></div>
+    </section>
+  </dialog>
+  <p class="access-toast" id="access-toast" role="status" hidden></p>
+</body>
+</html>
